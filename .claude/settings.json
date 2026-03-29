@@ -15,5 +15,55 @@
       "NotebookEdit"
     ],
     "defaultMode": "auto"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8')); const f=d.tool_input?.file_path||d.tool_response?.filePath||''; if(/\\.(js|css|html|json)$/.test(f)){const{execSync}=require('child_process'); try{execSync('npx prettier --write \"'+f+'\"',{cwd:'c:/develop/servival/client',stdio:'ignore'})}catch(e){}}\"",
+            "timeout": 10,
+            "statusMessage": "Formatting..."
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(*.js)|Write(*.js)",
+            "command": "node -e \"const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8')); const f=d.tool_input?.file_path||d.tool_response?.filePath||''; if(/\\.js$/.test(f)){const{execSync}=require('child_process'); try{execSync('npx eslint \"'+f+'\" --quiet',{cwd:'c:/develop/servival/client',stdio:'inherit'})}catch(e){}}\"",
+            "timeout": 15,
+            "async": true,
+            "statusMessage": "Checking JS..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Review the code changes made in this session for Three.js/WebGL game development issues: memory leaks (undisposed materials/geometries/textures), performance problems (unnecessary object creation in game loop), broken collision logic, and common JS errors. If issues found, list them briefly. If all good, say OK.",
+            "statusMessage": "Reviewing game code..."
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -Command \"Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show('Claude Code finished!', 'Servival Dev')\" 2>/dev/null || true",
+            "async": true
+          }
+        ]
+      }
+    ]
   }
 }
