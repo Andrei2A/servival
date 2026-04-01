@@ -21,6 +21,9 @@ export class ThirdPersonCamera {
     this.pitchMin = -0.5;
     this.pitchMax = 1.2;
 
+    // Чувствительность мыши
+    this.sensitivity = 1.0;
+
     // Плавность
     this.smoothing = 8;
     this.currentPosition = new THREE.Vector3(0, 5, 10);
@@ -32,8 +35,9 @@ export class ThirdPersonCamera {
   }
 
   handleMouseMove(dx, dy) {
-    this.yaw -= dx * 0.002;
-    this.pitch += dy * 0.002;
+    const s = 0.002 * this.sensitivity;
+    this.yaw -= dx * s;
+    this.pitch += dy * s;
     this.pitch = Math.max(this.pitchMin, Math.min(this.pitchMax, this.pitch));
   }
 

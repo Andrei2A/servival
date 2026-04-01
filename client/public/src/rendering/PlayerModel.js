@@ -336,6 +336,66 @@ export class PlayerModel {
     }
 
     // =====================
+    // SNIPER — long barrel
+    // =====================
+    const sniperGroup = new THREE.Group();
+    const snBarrel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.9), metalMat);
+    snBarrel.position.set(0, 0, -0.5); snBarrel.castShadow = true; sniperGroup.add(snBarrel);
+    const snBody = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.5), metalMat);
+    snBody.position.set(0, 0, -0.15); snBody.castShadow = true; sniperGroup.add(snBody);
+    const snStock = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.2), woodMat);
+    snStock.position.set(0, -0.02, 0.15); snStock.castShadow = true; sniperGroup.add(snStock);
+    const snScope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.15, 6), metalMat);
+    snScope.rotation.x = Math.PI / 2; snScope.position.set(0, 0.07, -0.25); sniperGroup.add(snScope);
+    const snMuzzle = new THREE.Object3D(); snMuzzle.position.set(0, 0, -0.95); sniperGroup.add(snMuzzle);
+    sniperGroup.position.set(0, -0.52, -0.05); sniperGroup.visible = false;
+    rightArmGroup.add(sniperGroup);
+    this.weaponMeshes.sniper = sniperGroup;
+    this.muzzlePoints.sniper = snMuzzle;
+
+    // =====================
+    // CROSSBOW
+    // =====================
+    const crossbowGroup = new THREE.Group();
+    const cbBody = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.45), woodMat);
+    cbBody.position.set(0, 0, -0.2); cbBody.castShadow = true; crossbowGroup.add(cbBody);
+    const cbLimb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.04), woodMat);
+    cbLimb.position.set(0, 0.02, -0.4); cbLimb.castShadow = true; crossbowGroup.add(cbLimb);
+    const cbString = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.01, 0.01), new THREE.MeshBasicMaterial({ color: 0xcccccc }));
+    cbString.position.set(0, 0.02, -0.35); crossbowGroup.add(cbString);
+    const cbMuzzle = new THREE.Object3D(); cbMuzzle.position.set(0, 0, -0.45); crossbowGroup.add(cbMuzzle);
+    crossbowGroup.position.set(0, -0.52, -0.05); crossbowGroup.visible = false;
+    rightArmGroup.add(crossbowGroup);
+    this.weaponMeshes.crossbow = crossbowGroup;
+    this.muzzlePoints.crossbow = cbMuzzle;
+
+    // =====================
+    // CHAINSAW
+    // =====================
+    const chainsawGroup = new THREE.Group();
+    const csMat = new THREE.MeshStandardMaterial({ color: 0xcc6600 });
+    const csBody = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.3), csMat);
+    csBody.position.set(0, 0, -0.1); csBody.castShadow = true; chainsawGroup.add(csBody);
+    const csBlade = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.5), metalMat);
+    csBlade.position.set(0, 0, -0.45); csBlade.castShadow = true; chainsawGroup.add(csBlade);
+    const csChain = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.5), new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.5 }));
+    csChain.position.set(0, 0, -0.45); chainsawGroup.add(csChain);
+    chainsawGroup.position.set(0, -0.52, -0.05); chainsawGroup.visible = false;
+    rightArmGroup.add(chainsawGroup);
+    this.weaponMeshes.chainsaw = chainsawGroup;
+    this.muzzlePoints.chainsaw = null;
+
+    // =====================
+    // SHADOW BLOB under player
+    // =====================
+    const shadowGeo = new THREE.CircleGeometry(0.5, 12);
+    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3 });
+    this.shadowBlob = new THREE.Mesh(shadowGeo, shadowMat);
+    this.shadowBlob.rotation.x = -Math.PI / 2;
+    this.shadowBlob.position.y = 0.02;
+    this.group.add(this.shadowBlob);
+
+    // =====================
     // ANIMATION STATE
     // =====================
     this.walkTime = 0;
@@ -343,6 +403,8 @@ export class PlayerModel {
     this.isFallen = false;
     this.fallenProgress = 0;
     this.struggleTime = 0;
+    this.crouchAmount = 0; // 0 = standing, 1 = crouched
+    this.recoilAmount = 0;
 
     scene.add(this.group);
   }
@@ -366,6 +428,7 @@ export class PlayerModel {
 
   setPosition(x, y, z) {
     this.group.position.set(x, y, z);
+    this._baseY = y;
   }
 
   setRotation(angle) {
@@ -414,6 +477,19 @@ export class PlayerModel {
       this.group.rotation.x = 0;
     }
 
+    // Crouch — lower the model (absolute offset, not cumulative!)
+    const targetCrouch = this.crouchTarget || 0;
+    this.crouchAmount += (targetCrouch - this.crouchAmount) * deltaTime * 8;
+    // Apply crouch as offset from base Y (set by setPosition)
+    this._baseY = this._baseY ?? this.group.position.y;
+    this.group.position.y = this._baseY - this.crouchAmount * 0.4;
+
+    // Recoil recovery
+    if (this.recoilAmount > 0) {
+      this.recoilAmount -= deltaTime * 5;
+      if (this.recoilAmount < 0) this.recoilAmount = 0;
+    }
+
     // Walk animation — swing legs and arms
     if (isMoving) {
       this.walkTime += deltaTime * 10;
@@ -435,7 +511,33 @@ export class PlayerModel {
     return this.group.position;
   }
 
+  setCrouch(crouching) {
+    this.crouchTarget = crouching ? 1 : 0;
+  }
+
+  applyRecoil(amount) {
+    this.recoilAmount = Math.min(1, this.recoilAmount + amount);
+  }
+
+  setClothColor(color) {
+    this.group.traverse(child => {
+      if (child.isMesh && child.material && child.material.color) {
+        // Only change shirt-colored meshes (torso + upper arms)
+        const hex = child.material.color.getHex();
+        if (hex === 0x3388dd || hex === 0x33aa55 || (hex >> 16 & 0xff) < 0x80) {
+          // Skip skin, pants, shoes, hair, eyes
+        }
+      }
+    });
+  }
+
   dispose() {
+    this.group.traverse(child => {
+      if (child.isMesh) {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) child.material.dispose();
+      }
+    });
     this.scene.remove(this.group);
   }
 }

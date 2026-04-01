@@ -18,11 +18,27 @@ export class MapRenderer {
     this._buildStreetLights();
     this._buildStreetLitter();
     this._buildBoundaryWalls();
-    this._buildEvacPoint(60, 60);
+    this._buildEvacPoint(155, 155);
+    this._buildSecretRooms();
+    this._buildSafeZones();
+    this._buildInteriors();
+    this._buildInfectedBiome();
   }
 
   getBuildingColliders() {
     return this.colliders;
+  }
+
+  getSecretRooms() {
+    return this.secretRooms || [];
+  }
+
+  getSafeZones() {
+    return this.safeZones || [];
+  }
+
+  getInteriors() {
+    return this.interiors || [];
   }
 
   _createMaterials() {
@@ -62,13 +78,13 @@ export class MapRenderer {
 
   _buildAsphaltRoads() {
     // Главная дорога (горизонтальная)
-    const road1 = new THREE.Mesh(new THREE.PlaneGeometry(300, 8), this.mats.asphalt);
+    const road1 = new THREE.Mesh(new THREE.PlaneGeometry(500, 8), this.mats.asphalt);
     road1.rotation.x = -Math.PI / 2;
     road1.position.y = 0.01;
     this.scene.add(road1);
 
     // Перпендикулярная дорога
-    const road2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 300), this.mats.asphalt);
+    const road2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 500), this.mats.asphalt);
     road2.rotation.x = -Math.PI / 2;
     road2.position.y = 0.01;
     this.scene.add(road2);
@@ -79,11 +95,19 @@ export class MapRenderer {
     road3.position.set(60, 0.01, 30);
     this.scene.add(road3);
 
-    // Разметка на дорогах (белые полоски)
-    for (let i = -80; i < 80; i += 8) {
+    // Разметка на дорогах (белые полоски) — horizontal road
+    for (let i = -180; i < 180; i += 8) {
       const stripe = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.3), this.mats.yellow);
       stripe.rotation.x = -Math.PI / 2;
       stripe.position.set(i, 0.02, 0);
+      this.scene.add(stripe);
+    }
+
+    // Разметка на вертикальной дороге
+    for (let i = -180; i < 180; i += 8) {
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 2), this.mats.yellow);
+      stripe.rotation.x = -Math.PI / 2;
+      stripe.position.set(0, 0.02, i);
       this.scene.add(stripe);
     }
   }
@@ -91,26 +115,24 @@ export class MapRenderer {
   _buildSidewalks() {
     const sidewalkMat = this.mats.sidewalk;
 
-    // Horizontal road sidewalks (road is 300 wide, 8 tall, at z=0)
-    // Left side (z = -4 - 2 = -6 to z = -4)
-    const sw1 = new THREE.Mesh(new THREE.PlaneGeometry(300, 2), sidewalkMat);
+    // Horizontal road sidewalks (road is 500 wide, 8 tall, at z=0)
+    const sw1 = new THREE.Mesh(new THREE.PlaneGeometry(500, 2), sidewalkMat);
     sw1.rotation.x = -Math.PI / 2;
     sw1.position.set(0, 0.015, -5);
     this.scene.add(sw1);
 
-    // Right side (z = 4 to z = 6)
-    const sw2 = new THREE.Mesh(new THREE.PlaneGeometry(300, 2), sidewalkMat);
+    const sw2 = new THREE.Mesh(new THREE.PlaneGeometry(500, 2), sidewalkMat);
     sw2.rotation.x = -Math.PI / 2;
     sw2.position.set(0, 0.015, 5);
     this.scene.add(sw2);
 
     // Vertical road sidewalks (road is 8 wide at x=0)
-    const sw3 = new THREE.Mesh(new THREE.PlaneGeometry(2, 300), sidewalkMat);
+    const sw3 = new THREE.Mesh(new THREE.PlaneGeometry(2, 500), sidewalkMat);
     sw3.rotation.x = -Math.PI / 2;
     sw3.position.set(-5, 0.015, 0);
     this.scene.add(sw3);
 
-    const sw4 = new THREE.Mesh(new THREE.PlaneGeometry(2, 300), sidewalkMat);
+    const sw4 = new THREE.Mesh(new THREE.PlaneGeometry(2, 500), sidewalkMat);
     sw4.rotation.x = -Math.PI / 2;
     sw4.position.set(5, 0.015, 0);
     this.scene.add(sw4);
@@ -150,6 +172,26 @@ export class MapRenderer {
       { x: 42, z: -35, w: 6, h: 10, d: 8, mat: 'concrete', ruined: true },
       { x: 25, z: 45, w: 8, h: 14, d: 7, mat: 'concreteDark', ruined: false },
       { x: -45, z: 10, w: 9, h: 11, d: 7, mat: 'brick', ruined: true },
+
+      // Расширенная карта — дальние здания (50-150 на всех осях)
+      { x: 70, z: 60, w: 9, h: 16, d: 7, mat: 'concrete', ruined: false },
+      { x: -65, z: 55, w: 7, h: 12, d: 8, mat: 'brick', ruined: true },
+      { x: 80, z: -50, w: 10, h: 20, d: 9, mat: 'concreteDark', ruined: false },
+      { x: -75, z: -60, w: 8, h: 14, d: 7, mat: 'brickDark', ruined: true },
+      { x: 55, z: 90, w: 6, h: 10, d: 6, mat: 'concrete', ruined: false },
+      { x: -60, z: 85, w: 8, h: 18, d: 8, mat: 'brick', ruined: false },
+      { x: 90, z: 80, w: 7, h: 11, d: 7, mat: 'concreteDark', ruined: true },
+      { x: -85, z: -75, w: 9, h: 15, d: 8, mat: 'concrete', ruined: false },
+      { x: 100, z: -90, w: 8, h: 13, d: 7, mat: 'brick', ruined: true },
+      { x: -95, z: 70, w: 6, h: 9, d: 6, mat: 'brickDark', ruined: false },
+      { x: 110, z: 50, w: 10, h: 22, d: 9, mat: 'concrete', ruined: false },
+      { x: -110, z: -50, w: 7, h: 12, d: 8, mat: 'brick', ruined: true },
+      { x: 60, z: -100, w: 8, h: 16, d: 7, mat: 'concreteDark', ruined: false },
+      { x: -50, z: -110, w: 9, h: 14, d: 8, mat: 'brick', ruined: true },
+      { x: 120, z: -60, w: 7, h: 11, d: 6, mat: 'concrete', ruined: false },
+      { x: -120, z: 100, w: 8, h: 17, d: 7, mat: 'brickDark', ruined: false },
+      { x: 130, z: 120, w: 10, h: 20, d: 9, mat: 'concrete', ruined: true },
+      { x: -130, z: -120, w: 8, h: 13, d: 8, mat: 'brick', ruined: false },
     ];
 
     // Track which ruined buildings get fire (first 3 ruined ones)
@@ -331,6 +373,17 @@ export class MapRenderer {
       { x: 35, z: -15, rot: 2.5, flipped: false },
       { x: -20, z: -20, rot: 0.7, flipped: true },
       { x: 50, z: 45, rot: 1.3, flipped: false },
+      // Extra cars for expanded map
+      { x: 65, z: 30, rot: 0.4, flipped: false },
+      { x: -55, z: 50, rot: -1.2, flipped: true },
+      { x: 80, z: -40, rot: 2.0, flipped: false },
+      { x: -70, z: -55, rot: 0.9, flipped: true },
+      { x: 95, z: 70, rot: -0.6, flipped: false },
+      { x: -90, z: 65, rot: 1.7, flipped: false },
+      { x: 110, z: -80, rot: 0.2, flipped: true },
+      { x: -100, z: -90, rot: -1.5, flipped: false },
+      { x: 120, z: 100, rot: 0.8, flipped: false },
+      { x: -115, z: 85, rot: -0.3, flipped: true },
     ];
 
     carPositions.forEach((c, i) => {
@@ -399,6 +452,12 @@ export class MapRenderer {
       { x: 20, z: 15, rot: 0.3 },
       { x: -15, z: -25, rot: -0.5 },
       { x: 45, z: 55, rot: 1.2 },
+      // Extra barricades for expanded map
+      { x: 70, z: -40, rot: 0.7 },
+      { x: -65, z: 60, rot: -0.3 },
+      { x: 90, z: 80, rot: 1.5 },
+      { x: -85, z: -70, rot: 0.1 },
+      { x: 110, z: -60, rot: -0.8 },
     ];
 
     positions.forEach(b => {
@@ -434,6 +493,9 @@ export class MapRenderer {
     const craterPositions = [
       { x: 3, z: -5 }, { x: -20, z: 15 }, { x: 15, z: -30 },
       { x: -30, z: -15 }, { x: 35, z: 20 },
+      // Extra craters for expanded map
+      { x: 70, z: -50 }, { x: -80, z: 60 }, { x: 100, z: 90 },
+      { x: -95, z: -80 }, { x: 120, z: -30 },
     ];
 
     craterPositions.forEach(c => {
@@ -480,6 +542,13 @@ export class MapRenderer {
       { x: -4, z: -4 }, { x: 4, z: 4 },
       { x: -4, z: 20 }, { x: 4, z: -20 },
       { x: 20, z: -4 }, { x: -20, z: 4 },
+      // Extra street lights for expanded map
+      { x: -4, z: 50 }, { x: 4, z: -50 },
+      { x: 50, z: -4 }, { x: -50, z: 4 },
+      { x: -4, z: 80 }, { x: 4, z: -80 },
+      { x: 80, z: -4 }, { x: -80, z: 4 },
+      { x: -4, z: 120 }, { x: 4, z: -120 },
+      { x: 120, z: -4 }, { x: -120, z: 4 },
     ];
 
     lightPositions.forEach((p, i) => {
@@ -520,12 +589,12 @@ export class MapRenderer {
       let lx, lz;
       if (Math.random() < 0.5) {
         // Near horizontal road
-        lx = (Math.random() - 0.5) * 160;
+        lx = (Math.random() - 0.5) * 340;
         lz = (Math.random() - 0.5) * 12;
       } else {
         // Near vertical road
         lx = (Math.random() - 0.5) * 12;
-        lz = (Math.random() - 0.5) * 160;
+        lz = (Math.random() - 0.5) * 340;
       }
 
       litter.position.set(lx, size * 0.2, lz);
@@ -538,32 +607,32 @@ export class MapRenderer {
   _buildBoundaryWalls() {
     const wallHeight = 8;
     const wallThickness = 0.5;
-    const wallLength = 184; // covers -92 to +92
+    const wallLength = 360; // covers -180 to +180
     const wallMat = this.mats.wallDamaged;
 
-    // Four walls at +-92
-    // North wall (z = -92)
-    this._addBox(wallLength, wallHeight, wallThickness, 0, wallHeight / 2, -92, wallMat);
-    // South wall (z = +92)
-    this._addBox(wallLength, wallHeight, wallThickness, 0, wallHeight / 2, 92, wallMat);
-    // West wall (x = -92)
-    this._addBox(wallThickness, wallHeight, wallLength, -92, wallHeight / 2, 0, wallMat);
-    // East wall (x = +92)
-    this._addBox(wallThickness, wallHeight, wallLength, 92, wallHeight / 2, 0, wallMat);
+    // Four walls at +-180
+    // North wall (z = -180)
+    this._addBox(wallLength, wallHeight, wallThickness, 0, wallHeight / 2, -180, wallMat);
+    // South wall (z = +180)
+    this._addBox(wallLength, wallHeight, wallThickness, 0, wallHeight / 2, 180, wallMat);
+    // West wall (x = -180)
+    this._addBox(wallThickness, wallHeight, wallLength, -180, wallHeight / 2, 0, wallMat);
+    // East wall (x = +180)
+    this._addBox(wallThickness, wallHeight, wallLength, 180, wallHeight / 2, 0, wallMat);
 
     // Add damage/cracks to walls - small protruding blocks
-    for (let i = 0; i < 20; i++) {
-      const pos = (Math.random() - 0.5) * 170;
+    for (let i = 0; i < 30; i++) {
+      const pos = (Math.random() - 0.5) * 350;
       const height = 1 + Math.random() * 5;
       const chunkW = 0.5 + Math.random() * 1.5;
       const chunkH = 0.5 + Math.random() * 1.5;
       const side = Math.floor(Math.random() * 4);
 
       let cx, cy, cz, cw, cd;
-      if (side === 0) { cx = pos; cz = -92; cw = chunkW; cd = 0.6; }
-      else if (side === 1) { cx = pos; cz = 92; cw = chunkW; cd = 0.6; }
-      else if (side === 2) { cx = -92; cz = pos; cw = 0.6; cd = chunkW; }
-      else { cx = 92; cz = pos; cw = 0.6; cd = chunkW; }
+      if (side === 0) { cx = pos; cz = -180; cw = chunkW; cd = 0.6; }
+      else if (side === 1) { cx = pos; cz = 180; cw = chunkW; cd = 0.6; }
+      else if (side === 2) { cx = -180; cz = pos; cw = 0.6; cd = chunkW; }
+      else { cx = 180; cz = pos; cw = 0.6; cd = chunkW; }
 
       const chunk = new THREE.Mesh(
         new THREE.BoxGeometry(cw, chunkH, cd),
@@ -641,5 +710,308 @@ export class MapRenderer {
     const beacon = new THREE.PointLight(0xffaa00, 3, 25);
     beacon.position.set(x, 3, z);
     this.scene.add(beacon);
+  }
+
+  _buildSecretRooms() {
+    this.secretRooms = [];
+    const rooms = [
+      { x: -80, z: -80, w: 4, d: 4, loot: 'sniper' },
+      { x: 90, z: -70, w: 3, d: 3, loot: 'health_cache' },
+      { x: -70, z: 90, w: 4, d: 3, loot: 'ammo_cache' },
+      { x: 100, z: 100, w: 3, d: 4, loot: 'crossbow' },
+      { x: -100, z: -40, w: 4, d: 4, loot: 'grenade_cache' },
+    ];
+
+    rooms.forEach(r => {
+      // Walls
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x555544, roughness: 0.95 });
+      // Back wall
+      this._addBox(r.w, 3, 0.3, r.x, 1.5, r.z + r.d / 2, wallMat, true);
+      // Left wall
+      this._addBox(0.3, 3, r.d, r.x - r.w / 2, 1.5, r.z, wallMat, true);
+      // Right wall
+      this._addBox(0.3, 3, r.d, r.x + r.w / 2, 1.5, r.z, wallMat, true);
+      // Floor
+      const floorGeo = new THREE.PlaneGeometry(r.w, r.d);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x443322, roughness: 0.9 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(r.x, 0.02, r.z);
+      this.scene.add(floor);
+
+      // Glow marker
+      const glow = new THREE.PointLight(0xffaa44, 2, 8);
+      glow.position.set(r.x, 2, r.z);
+      this.scene.add(glow);
+
+      this.secretRooms.push({ x: r.x, z: r.z, halfW: r.w / 2, halfD: r.d / 2, loot: r.loot, looted: false });
+    });
+  }
+
+  _buildSafeZones() {
+    this.safeZones = [];
+    const zones = [
+      { x: -60, z: -55, radius: 5 },
+      { x: 50, z: -65, radius: 5 },
+      { x: -55, z: 60, radius: 5 },
+    ];
+
+    zones.forEach(zone => {
+      // Green glowing circle
+      const ringGeo = new THREE.RingGeometry(zone.radius - 0.3, zone.radius, 32);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x44ff44, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(zone.x, 0.03, zone.z);
+      this.scene.add(ring);
+
+      // Floor tint
+      const floorGeo = new THREE.CircleGeometry(zone.radius, 32);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x224422, transparent: true, opacity: 0.3 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(zone.x, 0.02, zone.z);
+      this.scene.add(floor);
+
+      // Campfire at center
+      const fireGeo = new THREE.ConeGeometry(0.3, 0.8, 6);
+      const fire = new THREE.Mesh(fireGeo, this.mats.flame);
+      fire.position.set(zone.x, 0.4, zone.z);
+      this.scene.add(fire);
+
+      const fireLight = new THREE.PointLight(0xff6600, 3, 10);
+      fireLight.position.set(zone.x, 1, zone.z);
+      this.scene.add(fireLight);
+
+      // Supply crate
+      this._addBox(0.8, 0.5, 0.6, zone.x + 2, 0.25, zone.z, this.mats.metalGreen);
+
+      this.safeZones.push({ x: zone.x, z: zone.z, radius: zone.radius });
+    });
+  }
+
+  _buildInteriors() {
+    this.interiors = [];
+    // A few buildings have accessible interiors (open front, rooms inside)
+    const interiorBuildings = [
+      { x: -12, z: -12, w: 8, d: 8, type: 'house' },
+      { x: 30, z: 25, w: 9, d: 7, type: 'store' },
+      { x: -40, z: -30, w: 8, d: 9, type: 'hospital' },
+    ];
+
+    interiorBuildings.forEach(ib => {
+      // Interior floor (different color)
+      const floorColor = ib.type === 'hospital' ? 0xcccccc : (ib.type === 'store' ? 0x887766 : 0x664433);
+      const floorGeo = new THREE.PlaneGeometry(ib.w - 1, ib.d - 1);
+      const floorMat = new THREE.MeshStandardMaterial({ color: floorColor, roughness: 0.85 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(ib.x, 0.03, ib.z);
+      this.scene.add(floor);
+
+      // Interior light
+      const intLight = new THREE.PointLight(
+        ib.type === 'hospital' ? 0xccffcc : 0xffddaa,
+        1.5,
+        ib.w
+      );
+      intLight.position.set(ib.x, 3, ib.z);
+      this.scene.add(intLight);
+
+      // Shelves/furniture as small boxes
+      for (let i = 0; i < 3; i++) {
+        const sx = ib.x + (Math.random() - 0.5) * (ib.w - 2);
+        const sz = ib.z + (Math.random() - 0.5) * (ib.d - 2);
+        this._addBox(0.8, 1.2, 0.4, sx, 0.6, sz, this.mats.wood);
+      }
+
+      this.interiors.push({
+        x: ib.x, z: ib.z,
+        halfW: ib.w / 2, halfD: ib.d / 2,
+        type: ib.type,
+      });
+    });
+  }
+
+  _buildInfectedBiome() {
+    // Infected biome: x: 120-170, z: 120-170
+    // Toxic green-brown ground
+    const biomeGeo = new THREE.PlaneGeometry(60, 60);
+    const biomeMat = new THREE.MeshStandardMaterial({
+      color: 0x2a3a1a, roughness: 0.95,
+    });
+    const biomeFloor = new THREE.Mesh(biomeGeo, biomeMat);
+    biomeFloor.rotation.x = -Math.PI / 2;
+    biomeFloor.position.set(145, 0.005, 145);
+    biomeFloor.receiveShadow = true;
+    this.scene.add(biomeFloor);
+
+    // Toxic fog particles (green mist) — static meshes scattered
+    const mistMat = new THREE.MeshBasicMaterial({ color: 0x44aa33, transparent: true, opacity: 0.15 });
+    for (let i = 0; i < 30; i++) {
+      const mistGeo = new THREE.SphereGeometry(1.5 + Math.random() * 2, 6, 6);
+      const mist = new THREE.Mesh(mistGeo, mistMat);
+      mist.position.set(
+        120 + Math.random() * 50,
+        0.5 + Math.random() * 1.5,
+        120 + Math.random() * 50
+      );
+      this.scene.add(mist);
+    }
+
+    // Green ambient light for the biome
+    const biomeLight = new THREE.PointLight(0x44ff22, 3, 40);
+    biomeLight.position.set(145, 5, 145);
+    this.scene.add(biomeLight);
+
+    // Ruined buildings in the biome
+    const biomeBuildings = [
+      { x: 125, z: 130, w: 6, h: 8, d: 5 },
+      { x: 140, z: 125, w: 5, h: 6, d: 4 },
+      { x: 160, z: 135, w: 7, h: 10, d: 6 },
+      { x: 130, z: 155, w: 5, h: 7, d: 5 },
+      { x: 155, z: 160, w: 6, h: 9, d: 5 },
+      { x: 165, z: 150, w: 4, h: 5, d: 4 },
+    ];
+
+    const ruinMat = new THREE.MeshStandardMaterial({ color: 0x3a3a2a, roughness: 0.95 });
+    biomeBuildings.forEach(b => {
+      this._addBox(b.w, b.h, b.d, b.x, b.h / 2, b.z, ruinMat, true);
+      // Damage holes
+      const holeMat = new THREE.MeshStandardMaterial({ color: 0x222218, roughness: 1.0 });
+      this._addBox(b.w * 0.3, b.h * 0.3, 0.2, b.x + b.w * 0.2, b.h * 0.4, b.z - b.d / 2, holeMat);
+    });
+
+    // Dead trees
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.95 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2a4a1a, roughness: 0.9, transparent: true, opacity: 0.6 });
+    for (let i = 0; i < 12; i++) {
+      const tx = 118 + Math.random() * 55;
+      const tz = 118 + Math.random() * 55;
+      // Trunk
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 3, 6), treeMat);
+      trunk.position.set(tx, 1.5, tz);
+      trunk.rotation.z = (Math.random() - 0.5) * 0.3;
+      this.scene.add(trunk);
+      // Dead branches (no leaves, just sticks)
+      for (let j = 0; j < 3; j++) {
+        const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.2, 4), treeMat);
+        branch.position.set(tx + (Math.random() - 0.5) * 0.5, 2.5 + j * 0.3, tz + (Math.random() - 0.5) * 0.5);
+        branch.rotation.z = (Math.random() - 0.5) * 1.2;
+        branch.rotation.x = (Math.random() - 0.5) * 0.8;
+        this.scene.add(branch);
+      }
+    }
+
+    // Toxic puddles
+    const puddleMat = new THREE.MeshBasicMaterial({ color: 0x33aa22, transparent: true, opacity: 0.5 });
+    for (let i = 0; i < 8; i++) {
+      const puddle = new THREE.Mesh(
+        new THREE.CircleGeometry(0.8 + Math.random() * 1.5, 8),
+        puddleMat
+      );
+      puddle.rotation.x = -Math.PI / 2;
+      puddle.position.set(118 + Math.random() * 55, 0.015, 118 + Math.random() * 55);
+      this.scene.add(puddle);
+    }
+
+    // Biome boundary warning signs (red posts)
+    const signMat = new THREE.MeshStandardMaterial({ color: 0xcc3333, roughness: 0.8 });
+    const signPositions = [
+      [115, 130], [115, 145], [115, 160],
+      [130, 115], [145, 115], [160, 115],
+    ];
+    signPositions.forEach(([sx, sz]) => {
+      this._addBox(0.2, 2, 0.2, sx, 1, sz, signMat);
+      this._addBox(0.8, 0.4, 0.05, sx, 1.8, sz, signMat);
+    });
+
+    // === ABANDONED HOUSE (contains the flask) ===
+    this.abandonedHouse = { x: 148, z: 148, w: 8, d: 8 };
+    const houseMat = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.95 });
+    const houseDarkMat = new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1.0 });
+
+    // Walls (3 sides, front open)
+    this._addBox(8, 4, 0.4, 148, 2, 152, houseMat, true); // back wall
+    this._addBox(0.4, 4, 8, 144, 2, 148, houseMat, true); // left wall
+    this._addBox(0.4, 4, 8, 152, 2, 148, houseMat, true); // right wall
+    // Front wall with gap (door)
+    this._addBox(2.5, 4, 0.4, 145.25, 2, 144, houseMat, true);
+    this._addBox(2.5, 4, 0.4, 150.75, 2, 144, houseMat, true);
+    this._addBox(3, 1, 0.4, 148, 3.5, 144, houseMat); // lintel above door
+
+    // Roof
+    this._addBox(8.5, 0.3, 8.5, 148, 4.15, 148, houseDarkMat);
+
+    // Interior floor
+    const intFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(7.5, 7.5),
+      new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.9 })
+    );
+    intFloor.rotation.x = -Math.PI / 2;
+    intFloor.position.set(148, 0.02, 148);
+    this.scene.add(intFloor);
+
+    // Interior light (dim green)
+    const houseLight = new THREE.PointLight(0x88ff44, 2, 10);
+    houseLight.position.set(148, 3, 148);
+    this.scene.add(houseLight);
+
+    // Table with flask on it
+    this._addBox(1.5, 0.8, 0.8, 148, 0.4, 149, this.mats.wood);
+
+    // Flask (glowing green cylinder on table) — visual only, pickup logic in main.js
+    const flaskGeo = new THREE.CylinderGeometry(0.12, 0.15, 0.4, 8);
+    const flaskMat = new THREE.MeshStandardMaterial({
+      color: 0x44ff44, emissive: 0x33cc33, emissiveIntensity: 1.5,
+      transparent: true, opacity: 0.8,
+    });
+    this.flaskMesh = new THREE.Mesh(flaskGeo, flaskMat);
+    this.flaskMesh.position.set(148, 1.0, 149);
+    this.scene.add(this.flaskMesh);
+
+    // Flask glow
+    this.flaskLight = new THREE.PointLight(0x44ff44, 3, 6);
+    this.flaskLight.position.set(148, 1.3, 149);
+    this.scene.add(this.flaskLight);
+
+    // Store biome bounds for zombie spawning
+    this.infectedBiome = {
+      x: 145, z: 145, radius: 30,
+      houseX: 148, houseZ: 148,
+      flaskX: 148, flaskZ: 149,
+    };
+  }
+
+  getInfectedBiome() {
+    return this.infectedBiome || null;
+  }
+
+  hideFlask() {
+    if (this.flaskMesh) {
+      this.scene.remove(this.flaskMesh);
+      this.flaskMesh.geometry.dispose();
+      this.flaskMesh.material.dispose();
+      this.flaskMesh = null;
+    }
+    if (this.flaskLight) {
+      this.scene.remove(this.flaskLight);
+      this.flaskLight = null;
+    }
+  }
+
+  restoreFlask() {
+    if (this.flaskMesh) return; // already exists
+    const flaskGeo = new THREE.CylinderGeometry(0.12, 0.15, 0.4, 8);
+    const flaskMat = new THREE.MeshStandardMaterial({
+      color: 0x44ff44, emissive: 0x33cc33, emissiveIntensity: 1.5,
+      transparent: true, opacity: 0.8,
+    });
+    this.flaskMesh = new THREE.Mesh(flaskGeo, flaskMat);
+    this.flaskMesh.position.set(148, 1.0, 149);
+    this.scene.add(this.flaskMesh);
+    this.flaskLight = new THREE.PointLight(0x44ff44, 3, 6);
+    this.flaskLight.position.set(148, 1.3, 149);
+    this.scene.add(this.flaskLight);
   }
 }

@@ -95,41 +95,130 @@
       transition: width 0.3s;
     }
 
-    #instructions {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      background: rgba(0, 0, 0, 0.85);
-      padding: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    #instructions h1 {
-      font-size: 48px;
-      margin-bottom: 10px;
-      color: #e53935;
-    }
-
-    #instructions p {
-      font-size: 16px;
-      margin-bottom: 8px;
-      color: #ccc;
-    }
-
-    #instructions .start-hint {
-      margin-top: 20px;
-      font-size: 20px;
-      color: #fff;
-      animation: pulse 2s infinite;
-    }
-
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.5; }
     }
+
+    /* Loading Screen */
+    #loading-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(ellipse at center, #1a0000 0%, #000000 70%);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading-content {
+      text-align: center;
+    }
+
+    .game-title {
+      font-size: 72px;
+      font-weight: 900;
+      color: #e53935;
+      text-shadow: 0 0 40px rgba(229, 57, 53, 0.8), 0 0 80px rgba(229, 57, 53, 0.4), 0 4px 8px rgba(0,0,0,0.8);
+      letter-spacing: 8px;
+      margin-bottom: 30px;
+    }
+
+    .loading-bar-bg {
+      width: 320px;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0 auto 16px auto;
+    }
+
+    .loading-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e53935, #ff6f60);
+      border-radius: 4px;
+      transition: width 0.1s linear;
+    }
+
+    .loading-text {
+      font-size: 16px;
+      color: #888;
+      letter-spacing: 2px;
+    }
+
+    /* Main Menu */
+    #main-menu {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(ellipse at center, #1a0000 0%, #000000 70%);
+      z-index: 1500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-content {
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: #888;
+      letter-spacing: 4px;
+      margin-bottom: 40px;
+    }
+
+    .menu-btn {
+      display: block;
+      width: 260px;
+      margin: 12px auto;
+      padding: 14px 0;
+      font-size: 20px;
+      font-weight: 700;
+      font-family: inherit;
+      color: #fff;
+      background: rgba(229, 57, 53, 0.15);
+      border: 2px solid rgba(229, 57, 53, 0.5);
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 3px;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .menu-btn:hover {
+      background: rgba(229, 57, 53, 0.35);
+      border-color: #e53935;
+      box-shadow: 0 0 20px rgba(229, 57, 53, 0.4);
+    }
+
+    .menu-btn:active {
+      background: rgba(229, 57, 53, 0.5);
+    }
+
+    #controls-panel {
+      margin-top: 16px;
+    }
+
+    #controls-panel p {
+      font-size: 15px;
+      color: #aaa;
+      margin: 6px 0;
+    }
+
+    #minimap {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      width: 160px;
+      height: 160px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      z-index: 100;
+    }
+    #minimap.active { display: block; }
 
     #notification {
       position: fixed;
@@ -143,9 +232,234 @@
       background: rgba(0,0,0,0.6);
       border-radius: 8px;
     }
+
+    /* Overlay panels */
+    .game-panel {
+      position: fixed;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.95);
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 25px 35px;
+      z-index: 2500;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #fff;
+      display: none;
+      max-height: 80vh;
+      overflow-y: auto;
+      min-width: 350px;
+      pointer-events: auto;
+    }
+    .game-panel h2 { text-align: center; margin-bottom: 15px; font-size: 24px; }
+    .game-panel .close-hint { text-align: center; font-size: 12px; color: #666; margin-top: 12px; }
+
+    /* Inventory */
+    #inventory-panel h2 { color: #88aaff; }
+    .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .inv-slot {
+      width: 60px; height: 60px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; text-align: center; color: #aaa;
+      cursor: default;
+    }
+    .inv-slot.filled { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+    /* Quest log */
+    #quest-panel h2 { color: #ffcc44; }
+    .quest-item {
+      padding: 8px 10px; margin: 6px 0;
+      background: rgba(255,255,255,0.05);
+      border-left: 3px solid #ffcc44;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .quest-item.completed { border-left-color: #4caf50; opacity: 0.6; text-decoration: line-through; }
+
+    /* Settings */
+    #settings-panel h2 { color: #aaa; }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .setting-row label { font-size: 14px; }
+    .setting-row input[type="range"] { width: 120px; }
+
+    /* Leaderboard */
+    #leaderboard-panel h2 { color: #ffd700; }
+    .lb-row {
+      display: flex; justify-content: space-between;
+      padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 14px;
+    }
+    .lb-row:first-child { color: #ffd700; }
+
+    /* Weapon bar (bottom center) */
+    #weapon-bar {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      display: none; gap: 4px; z-index: 100;
+    }
+    #weapon-bar.active { display: flex; }
+    .weapon-slot {
+      width: 56px; height: 56px; background: rgba(0,0,0,0.6);
+      border: 2px solid rgba(255,255,255,0.15); border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; color: #888; cursor: default; transition: all 0.15s;
+    }
+    .weapon-slot.active { border-color: #ffcc00; color: #fff; background: rgba(255,200,0,0.15); }
+    .weapon-slot.locked { opacity: 0.3; }
+    .weapon-slot .wslot-key { font-size: 9px; color: #666; }
+    .weapon-slot .wslot-name { font-size: 10px; font-weight: bold; margin-top: 2px; }
+    .weapon-slot .wslot-ammo { font-size: 9px; color: #aaa; }
+
+    /* Damage vignette */
+    #damage-vignette {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 90; opacity: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(180,0,0,0.6) 100%);
+      transition: opacity 0.1s;
+    }
+
+    /* Sprint speed lines */
+    #sprint-effect {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 89; opacity: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, transparent 15%, transparent 85%, rgba(255,255,255,0.08) 100%);
+      transition: opacity 0.3s;
+    }
+
+    /* Hunger/thirst vignette */
+    #hunger-vignette {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 88; opacity: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(80,50,0,0.5) 100%);
+      transition: opacity 0.5s;
+    }
+
+    /* Kill feed (top right) */
+    #kill-feed {
+      position: fixed; top: 50px; right: 20px;
+      display: none; flex-direction: column; gap: 4px;
+      z-index: 100; pointer-events: none;
+    }
+    #kill-feed.active { display: flex; }
+    .kill-entry {
+      font-size: 13px; color: #ccc; background: rgba(0,0,0,0.5);
+      padding: 4px 10px; border-radius: 4px; border-left: 3px solid #ff6644;
+      animation: killFadeIn 0.3s ease-out;
+    }
+    @keyframes killFadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* Compass bar (top center) */
+    #compass-bar {
+      position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 400px; height: 28px; background: rgba(0,0,0,0.4);
+      border-radius: 4px; overflow: hidden; display: none; z-index: 100;
+    }
+    #compass-bar.active { display: block; }
+    #compass-inner {
+      position: relative; width: 100%; height: 100%;
+      font-size: 12px; color: rgba(255,255,255,0.6); line-height: 28px;
+    }
+    .compass-mark {
+      position: absolute; top: 0; height: 100%;
+      display: flex; align-items: center; font-weight: bold;
+    }
+    .compass-mark.cardinal { color: #ffcc00; font-size: 14px; }
+
+    /* Floating damage numbers */
+    .damage-number {
+      position: fixed; pointer-events: none; z-index: 95;
+      font-size: 18px; font-weight: 900; color: #ff4444;
+      text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
+      animation: dmgFloat 0.8s ease-out forwards;
+    }
+    .damage-number.crit { font-size: 24px; color: #ffcc00; }
+    @keyframes dmgFloat {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-40px); }
+    }
+
+    /* HP bar pulsing when low */
+    @keyframes hpPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    #health-bar.critical { animation: hpPulse 0.6s infinite; }
+
+    /* Wave banner */
+    #wave-banner {
+      position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%);
+      font-size: 48px; font-weight: 900; color: #ffcc00;
+      text-shadow: 0 0 30px rgba(255,200,0,0.5), 0 4px 8px rgba(0,0,0,0.8);
+      z-index: 200; display: none; pointer-events: none;
+      animation: waveBannerIn 0.5s ease-out;
+    }
+    @keyframes waveBannerIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(2); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Round minimap */
+    #minimap {
+      position: fixed; bottom: 20px; left: 20px;
+      width: 160px; height: 160px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      display: none; z-index: 100;
+      overflow: hidden;
+    }
+
+    /* Menu button animation */
+    .menu-btn {
+      opacity: 0; transform: translateY(20px);
+      animation: menuBtnIn 0.4s ease-out forwards;
+    }
+    .menu-btn:nth-child(3) { animation-delay: 0.1s; }
+    .menu-btn:nth-child(4) { animation-delay: 0.15s; }
+    .menu-btn:nth-child(5) { animation-delay: 0.2s; }
+    .menu-btn:nth-child(6) { animation-delay: 0.25s; }
+    .menu-btn:nth-child(7) { animation-delay: 0.3s; }
+    @keyframes menuBtnIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Shop tabs */
+    .shop-tabs {
+      display: flex; gap: 4px; margin-bottom: 12px;
+    }
+    .shop-tab {
+      flex: 1; padding: 8px 4px; text-align: center; font-size: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px 6px 0 0; cursor: pointer; color: #888;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .shop-tab.active { background: rgba(255,200,0,0.15); border-color: rgba(255,200,0,0.4); color: #ffdd44; }
+    .shop-tab:hover { background: rgba(255,255,255,0.1); }
+
+    /* Noise indicator */
+    #noise-indicator {
+      position: fixed; bottom: 200px; right: 20px;
+      width: 6px; height: 60px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 3px;
+      display: none;
+      z-index: 100;
+    }
+    #noise-indicator.active { display: block; }
+    #noise-fill {
+      position: absolute; bottom: 0; width: 100%;
+      background: #44ff44;
+      border-radius: 3px;
+      transition: height 0.15s, background 0.15s;
+    }
   </style>
 </head>
 <body>
+  <canvas id="minimap" width="160" height="160"></canvas>
   <canvas id="game-canvas"></canvas>
 
   <div id="crosshair"></div>
@@ -156,24 +470,126 @@
       <div id="ammo-display">30</div>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:14px; color:#aaa;">ДЕНЬГИ</span>
+      <div id="money-display" style="font-size:24px; font-weight:bold; color:#ffdd44;">$0</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
       <span style="font-size:14px; color:#aaa;">HP</span>
       <div id="health-bar-container">
         <div id="health-bar"></div>
       </div>
     </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:14px; color:#aaa;">ST</span>
+      <div id="stamina-bar-container" style="width:200px; height:7px; background:rgba(0,0,0,0.5); border-radius:4px; overflow:hidden;">
+        <div id="stamina-bar" style="width:100%; height:100%; background:#e8b830; transition:width 0.1s;"></div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="xp-level-text" style="font-size:14px; color:#bb88ff;">LVL 1</span>
+      <div id="xp-bar-container" style="width:200px; height:5px; background:rgba(0,0,0,0.5); border-radius:3px; overflow:hidden;">
+        <div id="xp-bar" style="width:0%; height:100%; background:#9b59b6; transition:width 0.2s;"></div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:14px; color:#cc8844;">HUNGER</span>
+      <div id="hunger-bar-container" style="width:200px; height:5px; background:rgba(0,0,0,0.5); border-radius:3px; overflow:hidden;">
+        <div id="hunger-bar" style="width:100%; height:100%; background:#cc8844; transition:width 0.2s;"></div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:14px; color:#4488cc;">THIRST</span>
+      <div id="thirst-bar-container" style="width:200px; height:5px; background:rgba(0,0,0,0.5); border-radius:3px; overflow:hidden;">
+        <div id="thirst-bar" style="width:100%; height:100%; background:#4488cc; transition:width 0.2s;"></div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:14px; color:#6688aa;">ARMOR</span>
+      <div id="armor-bar-container" style="width:200px; height:5px; background:rgba(0,0,0,0.5); border-radius:3px; overflow:hidden;">
+        <div id="armor-bar" style="width:0%; height:100%; background:#6688aa; transition:width 0.2s;"></div>
+      </div>
+    </div>
+    <div id="grenade-display" style="font-size:13px; color:#ff8844;"></div>
+    <div id="barricade-display" style="font-size:13px; color:#88aa44;"></div>
+    <div id="flask-display" style="font-size:14px; font-weight:bold;"></div>
   </div>
 
   <div id="notification"></div>
 
-  <div id="instructions">
-    <h1>SERVIVAL</h1>
-    <p>WASD — движение</p>
-    <p>Мышь — осмотр</p>
-    <p>ЛКМ — стрельба</p>
-    <p>ПРОБЕЛ — вырваться от зомби</p>
-    <p>R — начать заново</p>
-    <p style="margin-top:10px; color:#ffcc00; font-size:14px;">Доберись до вертолёта! Не дай зомби тебя схватить!</p>
-    <p class="start-hint">Нажми чтобы начать</p>
+  <div id="damage-vignette"></div>
+  <div id="sprint-effect"></div>
+  <div id="hunger-vignette"></div>
+
+  <div id="weapon-bar"></div>
+  <div id="kill-feed"></div>
+  <div id="compass-bar"><div id="compass-inner"></div></div>
+  <div id="wave-banner"></div>
+
+  <div id="noise-indicator"><div id="noise-fill" style="height:0%"></div></div>
+
+  <div id="inventory-panel" class="game-panel">
+    <h2>ИНВЕНТАРЬ</h2>
+    <div id="inv-grid" class="inv-grid"></div>
+    <p class="close-hint">Tab — закрыть</p>
+  </div>
+
+  <div id="quest-panel" class="game-panel">
+    <h2>ЗАДАНИЯ</h2>
+    <div id="quest-list"></div>
+    <p class="close-hint">J — закрыть</p>
+  </div>
+
+  <div id="settings-panel" class="game-panel">
+    <h2>НАСТРОЙКИ</h2>
+    <div class="setting-row"><label>Громкость</label><input type="range" id="setting-volume" min="0" max="100" value="50"></div>
+    <div class="setting-row"><label>Чувствительность</label><input type="range" id="setting-sensitivity" min="10" max="200" value="100"></div>
+    <div class="setting-row"><label>Качество теней</label><select id="setting-shadows" style="background:#222;color:#fff;border:1px solid #555;padding:4px;"><option value="off">Выкл</option><option value="low">Низкое</option><option value="high" selected>Высокое</option></select></div>
+    <div class="setting-row"><label>Дальность прорисовки</label><input type="range" id="setting-drawdist" min="30" max="100" value="70"></div>
+    <p class="close-hint">ESC — закрыть</p>
+  </div>
+
+  <div id="leaderboard-panel" class="game-panel">
+    <h2>РЕКОРДЫ</h2>
+    <div id="leaderboard-list"></div>
+    <p class="close-hint">ESC — закрыть</p>
+  </div>
+
+  <div id="loading-screen">
+    <div class="loading-content">
+      <h1 class="game-title">SERVIVAL</h1>
+      <div class="loading-bar-bg">
+        <div class="loading-bar-fill" id="loading-fill"></div>
+      </div>
+      <p class="loading-text" id="loading-text">Загрузка...</p>
+    </div>
+  </div>
+
+  <div id="main-menu" style="display:none;">
+    <div class="menu-content">
+      <h1 class="game-title">SERVIVAL</h1>
+      <p class="subtitle">Zombie Survival</p>
+      <button class="menu-btn" id="btn-play">ИГРАТЬ</button>
+      <button class="menu-btn" id="btn-controls">УПРАВЛЕНИЕ</button>
+      <button class="menu-btn" id="btn-settings">НАСТРОЙКИ</button>
+      <button class="menu-btn" id="btn-leaderboard">РЕКОРДЫ</button>
+      <button class="menu-btn" id="btn-customize">ПЕРСОНАЖ</button>
+      <div id="controls-panel" style="display:none;">
+        <p>WASD — движение | C — красться</p>
+        <p>Мышь — осмотр | ЛКМ — стрельба</p>
+        <p>SHIFT — спринт</p>
+        <p>1-7 — оружие | G — граната</p>
+        <p>B — магазин | V — баррикада</p>
+        <p>F — фонарик | Tab — инвентарь</p>
+        <p>J — задания | T — мина | Y — колючка</p>
+        <p>R — рестарт</p>
+      </div>
+      <div id="customize-panel" style="display:none; margin-top:10px;">
+        <p style="font-size:14px; color:#aaa; margin-bottom:8px;">Цвет одежды:</p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;" id="color-picker"></div>
+        <p style="font-size:14px; color:#aaa; margin:8px 0;">Шляпа:</p>
+        <div style="display:flex; gap:8px; justify-content:center;" id="hat-picker"></div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/src/main.js"></script>
